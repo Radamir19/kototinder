@@ -91,15 +91,7 @@ class _HomeState extends State<_Home> {
                   padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
                   child: Row(
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Image.asset(
-                          'assets/mark.png',
-                          width: 44,
-                          height: 44,
-                          excludeFromSemantics: true,
-                        ),
-                      ),
+                      const AtlasMark(),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text('Усатый атлас', style: titleStyle(27)),

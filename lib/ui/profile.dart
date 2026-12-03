@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'reference_link.dart';
 import '../data/models.dart';
 import 'feed.dart';
 import 'style.dart';
@@ -103,7 +103,7 @@ class BreedProfile extends StatelessWidget {
                 Wrap(
                   spacing: 8,
                   children: breed.references
-                      .map((link) => _SourceLink(link))
+                      .map((link) => ReferenceLink(link))
                       .toList(),
                 ),
               ],
@@ -116,8 +116,9 @@ class BreedProfile extends StatelessWidget {
                 ),
                 Wrap(
                   children: [
-                    if (source?.photoSource case final link?) _SourceLink(link),
-                    if (source?.license case final link?) _SourceLink(link),
+                    if (source?.photoSource case final link?)
+                      ReferenceLink(link),
+                    if (source?.license case final link?) ReferenceLink(link),
                   ],
                 ),
               ],
@@ -187,32 +188,5 @@ class _RatingRow extends StatelessWidget {
         ],
       ),
     ),
-  );
-}
-
-class _SourceLink extends StatelessWidget {
-  const _SourceLink(this.reference);
-  final Reference reference;
-  @override
-  Widget build(BuildContext context) => TextButton.icon(
-    onPressed: () async {
-      final messenger = ScaffoldMessenger.of(context);
-      bool opened;
-      try {
-        opened = await launchUrl(
-          reference.url,
-          mode: LaunchMode.externalApplication,
-        );
-      } on Exception {
-        opened = false;
-      }
-      if (!opened && messenger.mounted) {
-        messenger.showSnackBar(
-          SnackBar(content: Text('Не удалось открыть ${reference.url.host}')),
-        );
-      }
-    },
-    icon: const Icon(Icons.open_in_new, size: 15),
-    label: Text(reference.label),
   );
 }

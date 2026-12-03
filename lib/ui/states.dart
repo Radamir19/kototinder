@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/models.dart';
 import 'style.dart';
+import 'reference_link.dart';
 
 class StatePanel extends StatelessWidget {
   const StatePanel({
@@ -139,7 +140,14 @@ class _SourceFormState extends State<_SourceForm> {
             'Для сетевого каталога нужен бесплатный ключ TheCatAPI. Введённый здесь ключ действует до закрытия приложения.',
             style: TextStyle(color: muted, height: 1.45),
           ),
-          const SizedBox(height: 18),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ReferenceLink((
+              label: 'Получить бесплатный ключ',
+              url: Uri.https('thecatapi.com', '/signup'),
+            )),
+          ),
+          const SizedBox(height: 10),
           TextField(
             controller: _key,
             obscureText: !_show,
