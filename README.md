@@ -31,7 +31,7 @@
 
 ## 5. APK
 
-В локальном комплекте лежит готовый файл `kototinder.apk`. Публикация версии 1.0.0 ожидает доступа к репозиторию. Адрес файла после публикации — [скачать release APK на GitHub](https://github.com/Radamir19/kototinder/releases/download/v1.0.0/kototinder.apk).
+Версия 1.0.0 собрана из коммита `f5ec068e35cc0b0986578793869bc81c3309ab95`. [Скачать APK для Android](https://github.com/Radamir19/kototinder/releases/download/v1.0.0/kototinder.apk) · [Релиз на GitHub](https://github.com/Radamir19/kototinder/releases/tag/v1.0.0)
 
 ## 6. Запуск и проверки
 
