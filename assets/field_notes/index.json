@@ -1,0 +1,102 @@
+[
+  {
+    "breed": {
+      "id": "abys",
+      "name": "Abyssinian",
+      "species_id": "1",
+      "life_span": "14-17",
+      "temperament": "Active, Energetic, Independent, Intelligent, Gentle, Curious, Playful",
+      "origin": "Egypt",
+      "country_code": "EG",
+      "description": "Medium-sized, elegant cat with a distinctive ticked coat pattern giving a wild appearance. Known for its athletic build, almond-shaped eyes, and highly active, curious personality.",
+      "bred_for": null,
+      "perfect_for": null,
+      "breed_group": "Short-haired",
+      "history": "One of the oldest known cat breeds, believed to have originated in the coastal regions of the Indian Ocean and Southeast Asia. The breed was developed in Great Britain from cats imported from Abyssinia (now Ethiopia) in the 1860s.",
+      "alt_names": "Aby",
+      "wikipedia_url": null,
+      "reference_image_id": "KWdLHmOqc"
+    },
+    "asset": "assets/field_notes/abys.webp",
+    "credit": "Karin Langner-Bahmann",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Gustav_chocolate.jpg",
+    "api": "https://api.thecatapi.com/v1/images/0XYvRd7oD"
+  },
+  {
+    "breed": {
+      "id": "beng",
+      "name": "Bengal",
+      "species_id": "1",
+      "life_span": "12-16",
+      "temperament": "Alert, Agile, Energetic, Demanding, Intelligent, Curious, Playful",
+      "origin": "United States",
+      "country_code": "US",
+      "description": "Medium to large, muscular cat with a distinctive wild appearance featuring spotted or marbled coat patterns. Highly athletic and intelligent with an exotic look.",
+      "bred_for": null,
+      "perfect_for": null,
+      "breed_group": "Short-haired",
+      "history": "Developed by crossing domestic cats with the Asian leopard cat starting in the 1960s-70s by Jean Mill. Named after the leopard cat's scientific name (Prionailurus bengalensis). Recognized by TICA in 1983.",
+      "alt_names": "Leopardette",
+      "wikipedia_url": null,
+      "reference_image_id": "dN6eoeLjY"
+    },
+    "asset": "assets/field_notes/beng.webp",
+    "credit": "User:Lightburst",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Paintedcats_Red_Star_standing.jpg",
+    "api": "https://api.thecatapi.com/v1/images/O3btzLlsO"
+  },
+  {
+    "breed": {
+      "id": "ragd",
+      "name": "Ragdoll",
+      "species_id": "1",
+      "life_span": "12-17",
+      "temperament": "Affectionate, Friendly, Gentle, Quiet, Easygoing, Docile, Calm",
+      "origin": "United States",
+      "country_code": "US",
+      "description": "Large, gentle cat famous for going limp when picked up. Striking blue eyes and colorpoint semi-long coat.",
+      "bred_for": null,
+      "perfect_for": null,
+      "breed_group": "Long-haired",
+      "history": "Developed in California in the 1960s by Ann Baker. Famous for relaxing completely when held. Slow to mature, reaching full size at 4 years. One of the largest domestic cat breeds.",
+      "alt_names": null,
+      "wikipedia_url": null,
+      "reference_image_id": "80kGxlgR1"
+    },
+    "asset": "assets/field_notes/ragd.webp",
+    "credit": "Simone Johnsson",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ragdoll_from_Gatil_Ragbelas.jpg",
+    "api": "https://api.thecatapi.com/v1/images/oGefY4YoG"
+  },
+  {
+    "breed": {
+      "id": "bsho",
+      "name": "British Shorthair",
+      "species_id": "1",
+      "life_span": "12-17",
+      "temperament": "Affectionate, Easy Going, Gentle, Loyal, Patient, Calm, Independent",
+      "origin": "United Kingdom",
+      "country_code": "GB",
+      "description": "Large, round, cobby cat with dense plush coat and characteristic chubby cheeks. Known for its calm, easy-going temperament and teddy bear appearance.",
+      "bred_for": null,
+      "perfect_for": null,
+      "breed_group": "Short-haired",
+      "history": "One of the oldest English cat breeds, descended from cats brought by Romans. Nearly extinct after WWII but rebuilt using Persian crosses. The British Blue is the most famous color variety.",
+      "alt_names": null,
+      "wikipedia_url": null,
+      "reference_image_id": "HYTJQgs2M"
+    },
+    "asset": "assets/field_notes/bsho.webp",
+    "credit": "BritishEmpire",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mystica_from_British_Empire_Cattery.jpg",
+    "api": "https://api.thecatapi.com/v1/images/s4wQfYoEk"
+  }
+]
