@@ -181,4 +181,42 @@ void main() {
     expect(atlas.likes, 1);
     expect(t.takeException(), isNull);
   });
+  test(
+    'The packaged collection opens without a key and covers four distinct breeds',
+    () async {
+      final api = CatApi(
+        MockClient((_) async => throw StateError('unexpected network request')),
+        key: '',
+      );
+      final collection = AtlasController(api);
+      addTearDown(collection.dispose);
+      await collection.start();
+      await collection.loadCatalog();
+      expect(collection.offline, isTrue);
+      expect(collection.catalog.length, 4);
+      final seen = <String>{};
+      for (var i = 0; i < 4; i++) {
+        final shown = collection.cat!;
+        expect(shown.bytes, isNotEmpty);
+        expect(shown.record.credit, isNotEmpty);
+        expect(seen.add(shown.record.id), isTrue);
+        await collection.vote(shown, like: true);
+      }
+      expect(collection.likes, 4);
+      expect(collection.cat!.record.id, isNot(seen.last));
+    },
+  );
+  test(
+    'A pending live catalog cannot overwrite a different data source',
+    () async {
+      api.pendingCatalog = Completer();
+      final old = atlas.loadCatalog();
+      atlas.selectSource(useNotes: true, catalogOpen: true);
+      api.pendingCatalog!.complete([api.makeBreed('Stale live data')]);
+      await old;
+      await Future<void>.delayed(Duration.zero);
+      expect(atlas.catalog.any((b) => b.name == 'Stale live data'), isFalse);
+      atlas.dispose();
+    },
+  );
 }
