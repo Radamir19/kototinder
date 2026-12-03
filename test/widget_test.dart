@@ -16,6 +16,7 @@ class ScriptedApi extends CatApi {
   final bytes = File('assets/field_notes/ragd.webp').readAsBytesSync();
   final names = ['Abyssinian', 'Bengal', 'Ragdoll', 'British Shorthair'];
   var cards = 0, photos = 0;
+  String? forcedId;
   Trouble? cardFailure, photoFailure, catalogFailure;
   Completer<List<Breed>>? pendingCatalog;
   Breed makeBreed(String name) => Breed.fromJson({
@@ -33,7 +34,7 @@ class ScriptedApi extends CatApi {
     if (cardFailure case final f?) throw AtlasError(f);
     final i = cards++;
     return CatRecord(
-      id: '$i',
+      id: forcedId ?? '$i',
       breed: makeBreed(names[i % names.length]),
       image: Uri.https('photos.example', '/$i.png'),
     );
@@ -219,4 +220,30 @@ void main() {
       atlas.dispose();
     },
   );
+  test('Repeating a photo from the API never charges twice', () async {
+    await atlas.start();
+    api.forcedId = atlas.cat!.record.id;
+    await atlas.vote(atlas.cat!, like: true);
+    expect(atlas.feedError, Trouble.repeat);
+    expect(atlas.likes, 1);
+    api.forcedId = null;
+    await atlas.retryFeed();
+    expect(atlas.cat, isNotNull);
+    expect(atlas.likes, 1);
+    atlas.dispose();
+  });
+
+  testWidgets('A user can correct an API key from the access error', (t) async {
+    api.cardFailure = Trouble.access;
+    await start(t);
+    await t.tap(find.text('Настроить доступ'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'sample-for-test');
+    api.cardFailure = null;
+    await t.tap(find.text('Открыть TheCatAPI'));
+    await t.pumpAndSettle();
+    expect(api.key, 'sample-for-test');
+    expect(find.text('Abyssinian'), findsOneWidget);
+    expect(atlas.offline, isFalse);
+  });
 }
