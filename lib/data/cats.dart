@@ -32,6 +32,11 @@ class CatApi implements CatSource {
   String key;
   final Duration deadline;
 
+  bool get needsApiKey =>
+      key.trim().isEmpty &&
+      Uri.tryParse(baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')) ==
+          Uri.parse(defaultApiUrl);
+
   Uri _endpoint(String path, [Map<String, String>? query]) {
     final base = Uri.tryParse(baseUrl.trim());
     if (base == null ||
@@ -53,32 +58,50 @@ class CatApi implements CatSource {
 
   Future<Uint8List> _get(Uri url, {required bool image}) async {
     final abort = Completer<void>();
-    final request = http.AbortableRequest(
-      'GET',
-      url,
-      abortTrigger: abort.future,
-    );
-    if (!image) {
-      request.followRedirects = false;
-      request.headers['accept'] = 'application/json';
-      if (key.trim().isNotEmpty) request.headers['x-api-key'] = key.trim();
+    final token = key.trim();
+    if (!image && (needsApiKey || RegExp(r'[^!-~]').hasMatch(token))) {
+      throw const AtlasError(Trouble.access);
     }
-    Future<Uint8List> read() async {
+
+    Future<Uint8List> read(Uri target, int redirectsLeft) async {
+      final request = http.AbortableRequest(
+        'GET',
+        target,
+        abortTrigger: abort.future,
+      )..followRedirects = false;
+      if (!image) {
+        request.headers['accept'] = 'application/json';
+        if (token.isNotEmpty) request.headers['x-api-key'] = token;
+      }
       final response = await client.send(request);
       final status = response.statusCode;
-      if (status < 200 || status >= 300) {
-        await response.stream.listen(null).cancel();
-        if (image) throw const AtlasError(Trouble.photo);
-        if (status == 401 || status == 403) {
-          throw const AtlasError(Trouble.access);
+      if (status >= 200 && status < 300) return response.stream.toBytes();
+      await response.stream.listen(null).cancel();
+      if (image) {
+        final location = response.headers['location'];
+        if (redirectsLeft > 0 &&
+            const {301, 302, 303, 307, 308}.contains(status) &&
+            location != null &&
+            location.isNotEmpty) {
+          final relative = Uri.tryParse(location);
+          final next = relative == null ? null : target.resolveUri(relative);
+          if (next != null &&
+              next.scheme == 'https' &&
+              next.host.isNotEmpty &&
+              next.userInfo.isEmpty) {
+            return read(next, redirectsLeft - 1);
+          }
         }
-        throw const AtlasError(Trouble.server);
+        throw const AtlasError(Trouble.photo);
       }
-      return response.stream.toBytes();
+      if (status == 401 || status == 403) {
+        throw const AtlasError(Trouble.access);
+      }
+      throw const AtlasError(Trouble.server);
     }
 
     try {
-      return await read().timeout(deadline);
+      return await read(url, 5).timeout(deadline);
     } on TimeoutException {
       abort.complete();
       throw const AtlasError(Trouble.timeout);
@@ -120,7 +143,10 @@ class CatApi implements CatSource {
         : null;
     if (breed == null) throw const AtlasError(Trouble.breed);
     final url = Uri.tryParse(data['url'] is String ? data['url'] : '');
-    if (url == null || url.scheme != 'https' || url.host.isEmpty) {
+    if (url == null ||
+        url.scheme != 'https' ||
+        url.host.isEmpty ||
+        url.userInfo.isNotEmpty) {
       throw const AtlasError(Trouble.photo);
     }
     return CatRecord(

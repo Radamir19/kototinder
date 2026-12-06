@@ -9,12 +9,14 @@ class StatePanel extends StatelessWidget {
     required this.onRetry,
     this.error,
     this.onConnect,
+    this.onSkipPhoto,
     super.key,
   });
   final String loading;
   final Trouble? error;
   final VoidCallback onRetry;
   final VoidCallback? onConnect;
+  final VoidCallback? onSkipPhoto;
   @override
   Widget build(BuildContext context) {
     final problem = error;
@@ -71,6 +73,11 @@ class StatePanel extends StatelessWidget {
                     TextButton(
                       onPressed: onConnect,
                       child: const Text('Настроить доступ'),
+                    ),
+                  if (onSkipPhoto != null)
+                    TextButton(
+                      onPressed: onSkipPhoto,
+                      child: const Text('Другой кот'),
                     ),
                 ],
               ),

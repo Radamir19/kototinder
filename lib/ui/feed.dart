@@ -29,12 +29,8 @@ class Feed extends StatelessWidget {
               loading: 'Ищем кота…',
               error: atlas.feedError,
               onRetry: atlas.retryFeed,
-              onConnect:
-                  atlas.feedError == Trouble.access ||
-                      (atlas.api.key.isEmpty &&
-                          atlas.feedError == Trouble.breed)
-                  ? onConnect
-                  : null,
+              onConnect: atlas.feedError == Trouble.access ? onConnect : null,
+              onSkipPhoto: atlas.canSkipPhoto ? atlas.skipFailedPhoto : null,
             ),
           ],
         ),

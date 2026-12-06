@@ -4,13 +4,13 @@ import 'data/cats.dart';
 import 'data/models.dart';
 
 class AtlasController extends ChangeNotifier {
-  AtlasController(this.api)
-    : offline = api.key.trim().isEmpty && api.baseUrl == defaultApiUrl;
+  AtlasController(this.api) : offline = api.needsApiKey;
 
   final CatApi api;
   final FieldNotes _notes = FieldNotes();
   bool offline;
   CatSource get _source => offline ? _notes : api;
+  bool get canSkipPhoto => feedError != null && _photoToRetry != null;
 
   CatCardData? cat;
   CatRecord? _photoToRetry;
@@ -26,7 +26,7 @@ class AtlasController extends ChangeNotifier {
   Future<void> start() => _loadCard();
 
   Future<void> vote(CatCardData shown, {required bool like}) async {
-    if (feedBusy || !identical(shown, cat)) return;
+    if (_closed || feedBusy || !identical(shown, cat)) return;
     if (like) likes++;
     _photoToRetry = null;
     await _loadCard(afterVote: true);
@@ -34,7 +34,14 @@ class AtlasController extends ChangeNotifier {
 
   Future<void> retryFeed() => _loadCard();
 
-  Future<void> _loadCard({bool afterVote = false}) async {
+  Future<void> skipFailedPhoto() async {
+    final failed = _photoToRetry;
+    if (failed == null || !canSkipPhoto) return;
+    _photoToRetry = null;
+    await _loadCard(skipId: failed.id);
+  }
+
+  Future<void> _loadCard({bool afterVote = false, String? skipId}) async {
     if (feedBusy || _closed) return;
     final revision = _revision;
     final source = _source;
@@ -48,9 +55,11 @@ class AtlasController extends ChangeNotifier {
     try {
       var record = _photoToRetry ?? await source.nextCat();
       if (!_current(revision)) return;
-      if (record.id == _lastCard) {
+      if (record.id == _lastCard || record.id == skipId) {
         record = await source.nextCat();
-        if (record.id == _lastCard) throw const AtlasError(Trouble.repeat);
+        if (record.id == _lastCard || record.id == skipId) {
+          throw const AtlasError(Trouble.repeat);
+        }
       }
       if (!_current(revision)) return;
       _photoToRetry = record;

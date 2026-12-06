@@ -9,6 +9,7 @@ import 'package:kototinder/atlas_controller.dart';
 import 'package:kototinder/data/cats.dart';
 import 'package:kototinder/data/models.dart';
 import 'package:kototinder/main.dart';
+import 'package:kototinder/ui/profile.dart';
 
 class ScriptedApi extends CatApi {
   ScriptedApi()
@@ -246,4 +247,51 @@ void main() {
     expect(find.text('Abyssinian'), findsOneWidget);
     expect(atlas.offline, isFalse);
   });
+
+  testWidgets(
+    'A permanently unavailable photo can be skipped without another like',
+    (t) async {
+      await start(t);
+      api.photoFailure = Trouble.photo;
+      await t.tap(id('like_button'));
+      await t.pumpAndSettle();
+      expect(atlas.likes, 1);
+      expect(api.cards, 2);
+      api.photoFailure = null;
+      await t.tap(find.text('Другой кот'));
+      await t.pumpAndSettle();
+      expect(find.text('Ragdoll'), findsOneWidget);
+      expect(api.cards, 3);
+      expect(atlas.likes, 1);
+      expect(atlas.canSkipPhoto, isFalse);
+    },
+  );
+
+  testWidgets(
+    'The breed catalog picks four traits and the cat keeps its full profile',
+    (t) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(600, 2200);
+      addTearDown(t.view.resetPhysicalSize);
+      addTearDown(t.view.resetDevicePixelRatio);
+      final breed = api.makeBreed('Bengal');
+      await t.pumpWidget(MaterialApp(home: BreedProfile(breed)));
+      expect(find.text('Родина'), findsOneWidget);
+      expect(find.text('Продолжительность жизни'), findsOneWidget);
+      expect(find.text('Вес'), findsOneWidget);
+      expect(find.text('Активность'), findsOneWidget);
+      expect(find.text('Темперамент'), findsNothing);
+      final cat = CatCardData(
+        CatRecord(
+          id: '1',
+          breed: breed,
+          image: Uri.https('photos.example', '/1'),
+        ),
+        api.bytes,
+      );
+      await t.pumpWidget(MaterialApp(home: BreedProfile(breed, cat: cat)));
+      expect(find.text('Темперамент'), findsOneWidget);
+      expect(find.text('Playful'), findsOneWidget);
+    },
+  );
 }

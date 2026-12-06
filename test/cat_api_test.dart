@@ -88,12 +88,14 @@ void main() {
     final wait = Completer<http.Response>();
     final slow = CatApi(
       MockClient((_) => wait.future),
+      baseUrl: base,
       deadline: const Duration(milliseconds: 20),
     );
     await expectLater(slow.nextCat(), trouble(Trouble.timeout));
     wait.complete(http.Response('[]', 200));
     final down = CatApi(
       MockClient((_) async => throw http.ClientException('offline')),
+      baseUrl: base,
     );
     await expectLater(down.breeds(), trouble(Trouble.connection));
   });
@@ -113,10 +115,62 @@ void main() {
   test(
     'Malformed catalog and insecure configurations surface errors',
     () async {
-      final api = CatApi(MockClient((_) async => http.Response('[{}]', 200)));
+      final api = CatApi(
+        MockClient((_) async => http.Response('[{}]', 200)),
+        baseUrl: base,
+      );
       await expectLater(api.breeds(), trouble(Trouble.format));
       final insecure = CatApi(api.client, baseUrl: 'http://example.test/v1');
       await expectLater(insecure.nextCat(), trouble(Trouble.config));
     },
   );
+  test(
+    'Missing or malformed credentials explain how to restore access',
+    () async {
+      final client = MockClient(
+        (_) async => throw StateError('Unexpected HTTP request'),
+      );
+      for (final token in ['', 'two\nlines', 'ключ']) {
+        final api = CatApi(client, baseUrl: '$defaultApiUrl/', key: token);
+        await expectLater(api.nextCat(), trouble(Trouble.access));
+        await expectLater(api.breeds(), trouble(Trouble.access));
+      }
+      final fixture = CatApi(
+        MockClient((_) async => http.Response(jsonEncode([breed]), 200)),
+        baseUrl: base,
+      );
+      expect((await fixture.breeds()).single.name, 'Abyssinian');
+    },
+  );
+  test('Photo redirects stay on HTTPS and never carry the API key', () async {
+    var location = '/final';
+    final calls = <Uri>[];
+    final api = CatApi(
+      MockClient((request) async {
+        expect(request.followRedirects, isFalse);
+        expect(request.headers.containsKey('x-api-key'), isFalse);
+        calls.add(request.url);
+        return request.url.path == '/final'
+            ? http.Response.bytes(bytes, 200)
+            : http.Response('', 302, headers: {'location': location});
+      }),
+      baseUrl: base,
+      key: 'example',
+    );
+    final image = CatRecord(
+      id: '1',
+      image: Uri.https('photos.example', '/first'),
+      breed: Breed.fromJson(breed)!,
+    );
+    expect(await api.photo(image), bytes);
+    expect(calls.map((url) => url.path), ['/first', '/final']);
+    calls.clear();
+    location = 'http://photos.example/final';
+    await expectLater(api.photo(image), trouble(Trouble.photo));
+    expect(calls, [image.image]);
+    calls.clear();
+    location = '/first';
+    await expectLater(api.photo(image), trouble(Trouble.photo));
+    expect(calls.length, 6);
+  });
 }

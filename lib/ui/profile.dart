@@ -12,19 +12,12 @@ class BreedProfile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final photo = cat;
-    final highlights = breed.facts
-        .where(
-          (f) => {
-            'Родина',
-            'Продолжительность жизни',
-            'Группа',
-            'Вес',
-            'Темперамент',
-          }.contains(f.label),
-        )
-        .take(4)
-        .toList();
-    final rest = breed.facts.where((f) => !highlights.contains(f)).toList();
+    final ratings = photo == null
+        ? breed.ratings.take(4).toList()
+        : breed.ratings;
+    final factCount = photo == null ? 4 - ratings.length : 4;
+    final highlights = breed.facts.take(factCount).toList();
+    final rest = photo == null ? const <Fact>[] : breed.facts.skip(factCount);
     final source = photo?.record;
     return Scaffold(
       appBar: AppBar(
@@ -84,11 +77,11 @@ class BreedProfile extends StatelessWidget {
                   ),
                 ),
               ],
-              if (breed.ratings.isNotEmpty) ...[
+              if (ratings.isNotEmpty) ...[
                 const SizedBox(height: 22),
                 Text('Характер и уход', style: titleStyle(25)),
                 const SizedBox(height: 8),
-                for (final item in breed.ratings) _RatingRow(item),
+                for (final item in ratings) _RatingRow(item),
               ],
               if (rest.isNotEmpty) ...[
                 const SizedBox(height: 22),
